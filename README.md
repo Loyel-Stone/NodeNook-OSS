@@ -27,10 +27,11 @@ The interface supports English and Simplified Chinese, light and dark appearance
 ## Inside the workspace
 
 <table>
-<tr><td><img src="docs/images/network-dark.jpg" alt="Network interfaces, routes, and listeners in dark appearance"><br><strong>Network</strong></td><td><img src="docs/images/maintenance-light.jpg" alt="Linux system and SSH maintenance in light appearance"><br><strong>Maintenance</strong></td></tr>
-<tr><td><img src="docs/images/applications-dark.jpg" alt="Installed systemd services in dark appearance"><br><strong>Applications</strong></td><td><img src="docs/images/overview-dark.jpg" alt="Server overview in Simplified Chinese and dark appearance"><br><strong>Dark appearance</strong></td></tr>
+<tr><td><img src="docs/images/maintenance-light.jpg" alt="Linux system and SSH maintenance in light appearance"><br><strong>Maintenance</strong></td><td><img src="docs/images/applications-dark.jpg" alt="Installed systemd services in dark appearance"><br><strong>Applications</strong></td></tr>
 <tr><td><img src="docs/images/terminal-light.jpg" alt="Interactive SSH terminal with synthetic command output"><br><strong>SSH terminal</strong></td><td><img src="docs/images/sftp-light.jpg" alt="SFTP browser with a synthetic directory listing"><br><strong>SFTP</strong></td></tr>
 </table>
+
+[View the Simplified Chinese overview in dark appearance](docs/images/overview-dark.jpg).
 
 All captures show the current native interface, built from the same source with an isolated debug demonstration profile. Server values, terminal output, and file listings are synthetic; no real server or Keychain credential is connected.
 
@@ -59,7 +60,9 @@ Remote inspection requires Linux, OpenSSH access, a verified Ed25519 host key, a
 
 Server records stay on your Mac and saved passwords use macOS Keychain. SSH traffic goes to the server you select. On-demand IP queries go directly to the stated provider. DROP matches happen locally against a periodically fetched list, and a miss only describes that list. Service diagnostics run from the selected Linux server to a single target you specify. NodeNook has no account service or telemetry.
 
-NodeNook can inspect an installed official WARP client’s version, service state, and reported connection state. That state does not establish where traffic goes. An observed 3X-UI service has an optional, read-only status view using a user-selected HTTPS panel and a temporary Monitor token. It shows supported status/version and server totals. Docker, Certbot, 3X-UI and WARP have isolated test coverage. Real deployment and version compatibility remain unverified. SFTP deletion and replacement ask for confirmation. Encrypted backups cover server records and exclude passwords, private keys, saved commands, panel bookmarks, and terminal output.
+NodeNook recognizes supported installed third-party applications and can read status from selected services, existing HTTPS management panels, and supported clients on the selected server. Reported connectivity does not establish where traffic goes. These integrations have isolated test coverage. Compatibility across deployments and versions remains unverified. See the [application integration guide](docs/USAGE.md#existing-application-observations) for requirements and limits.
+
+SFTP deletion and replacement ask for confirmation. Encrypted backups cover server records and exclude passwords, private keys, saved commands, panel bookmarks, and terminal output.
 
 [Architecture](docs/ARCHITECTURE.md) · [Third-party notices and data sources](docs/THIRD-PARTY.md) · [Reproducible transport measurements](docs/PERFORMANCE.md) · [Changelog](CHANGELOG.md)
 

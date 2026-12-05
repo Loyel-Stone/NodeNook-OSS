@@ -10,7 +10,7 @@ Loyel-Stone leads the design, development, and maintenance of NodeNook, an indep
 | --- | --- |
 | Server workspace | Built a native workspace around saved server records, verified SSH host keys, Keychain credentials, and a Linux system overview. |
 | Maintenance and diagnostics | Added initialization and maintenance workflows with confirmation and follow-up checks, then network diagnostics and on-demand IP registration and routing lookups. |
-| Everyday tools | Refined navigation and added English and Simplified Chinese resources. Brought interactive SSH, SFTP, saved commands, and inspection of installed services into the workspace. |
+| Everyday tools | Refined navigation and added English and Simplified Chinese resources. Brought interactive SSH, SFTP, and saved commands into the workspace. Added recognition of supported installed applications and read-only status checks, including Docker container information and Certbot certificate expiry. |
 | Transport and verification | Pipelined SFTP requests, tested credential access on macOS, and prepared the independent source and arm64 disk image. |
 
 SwiftUI provides the native workspace, AppKit hosts the SwiftTerm terminal, and the macOS OpenSSH client handles SSH using verified host keys. The app uses macOS Keychain for saved passwords and keeps server records locally. Administrative changes require confirmation, and NodeNook checks the resulting state when possible. [Architecture](docs/ARCHITECTURE.md)
@@ -27,7 +27,7 @@ NodeNook 是面向 Linux 服务器管理者的独立 macOS 项目，由 Loyel-St
 | --- | --- |
 | 服务器工作台 | 建立原生工作台，支持保存服务器记录、核对 SSH 主机密钥、通过钥匙串保存密码以及查看 Linux 系统概况。 |
 | 维护与诊断 | 增加带确认和状态读回的初始化与维护流程，再加入网络诊断和按需查询 IP 注册与路由信息。 |
-| 日常工具 | 改进原生导航，引入英文和简体中文资源，并整合交互式 SSH、SFTP、命令收藏和已安装服务检查。 |
+| 日常工具 | 改进原生导航，引入英文和简体中文资源，并整合交互式 SSH、SFTP 与命令收藏。支持识别已安装的第三方应用并只读查看状态，例如 Docker 容器信息和 Certbot 证书到期时间。 |
 | 传输与验证 | 实现 SFTP 请求并行，实测 macOS 凭据授权，准备独立源码和 arm64 磁盘镜像。 |
 
 工作台使用 SwiftUI，终端由 AppKit 承载 SwiftTerm，SSH 由 macOS 自带的 OpenSSH 客户端发起并核对已确认的主机密钥。保存的密码交给 macOS 钥匙串，服务器记录留在本机。管理操作需要确认，条件允许时会读回实际结果。[技术架构](docs/ARCHITECTURE.md)

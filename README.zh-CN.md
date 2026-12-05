@@ -27,10 +27,11 @@ NodeNook 是由 Loyel-Stone 主导设计、开发和维护的独立项目。[开
 ## 查看工作台
 
 <table>
-<tr><td><img src="docs/images/network-dark.jpg" alt="深色模式下查看网络接口、路由和监听端口"><br><strong>网络</strong></td><td><img src="docs/images/maintenance-light.jpg" alt="浅色模式下的 Linux 系统与 SSH 维护"><br><strong>维护</strong></td></tr>
-<tr><td><img src="docs/images/applications-dark.jpg" alt="深色模式下的已安装 systemd 服务"><br><strong>应用</strong></td><td><img src="docs/images/overview-light.jpg" alt="英文浅色服务器概况"><br><strong>浅色外观</strong></td></tr>
+<tr><td><img src="docs/images/maintenance-light.jpg" alt="浅色模式下的 Linux 系统与 SSH 维护"><br><strong>维护</strong></td><td><img src="docs/images/applications-dark.jpg" alt="深色模式下的已安装 systemd 服务"><br><strong>应用</strong></td></tr>
 <tr><td><img src="docs/images/terminal-light.jpg" alt="显示合成命令输出的交互式 SSH 终端"><br><strong>SSH 终端</strong></td><td><img src="docs/images/sftp-light.jpg" alt="显示合成目录的 SFTP 文件浏览器"><br><strong>SFTP</strong></td></tr>
 </table>
+
+[查看英文浅色概况](docs/images/overview-light.jpg)。
 
 全部截图均为当前源码的原生界面，通过独立 debug 演示配置捕获。服务器数据、终端输出和文件列表均为合成示例，未连接真实服务器或钥匙串凭据。
 
@@ -59,7 +60,9 @@ open 'build/NodeNook Public.app'
 
 服务器记录留在 Mac 上，已保存的密码由 macOS 钥匙串管理。SSH 流量发往所选服务器。IP 信息查询按需直连标明来源的数据提供方。更新 DROP 列表后在本机匹配，未命中仅代表这份名单的结果。服务诊断从所选 Linux 服务器发起，针对用户指定的单个目标。NodeNook 没有账户服务或遥测。
 
-NodeNook 可查看已安装官方 WARP 客户端的版本、服务状态和客户端报告的连接状态，连接状态无法证明流量走向。发现已有 3X-UI 服务时，可通过用户选定的 HTTPS 面板和临时 Monitor 令牌读取接口支持的状态、版本和服务器汇总值。Docker、Certbot、3X-UI 与 WARP 有隔离测试证据。真实部署与版本兼容性仍待验证。SFTP 删除和替换需要确认。加密备份包含服务器记录，排除密码、私钥、收藏命令、面板书签和终端内容。
+NodeNook 可识别受支持的已安装第三方应用，并只读查看受支持的服务、已有 HTTPS 管理面板及所选服务器上已安装客户端提供的状态信息。客户端报告的连接状态无法证明实际流量走向。这些集成已有隔离测试证据，不同部署和版本的兼容性仍待验证。详见[使用指南](docs/USAGE.md#中文快速索引)。
+
+SFTP 删除和替换需要确认。加密备份包含服务器记录，排除密码、私钥、收藏命令、面板书签和终端内容。
 
 [技术架构](docs/ARCHITECTURE.md) · [第三方声明与数据来源](docs/THIRD-PARTY.md) · [可复现的传输测量](docs/PERFORMANCE.md) · [变更记录](CHANGELOG.md)
 
