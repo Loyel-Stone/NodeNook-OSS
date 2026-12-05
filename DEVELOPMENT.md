@@ -4,7 +4,7 @@
 
 ## English
 
-Loyel-Stone leads the design, development, and maintenance of NodeNook, an independent macOS project for people who manage Linux servers. AI tools assisted with implementation, troubleshooting, testing, and documentation. Loyel-Stone directs the project and reviews release decisions. This summary follows the order recorded in the project's engineering history. This repository starts with the independently reviewed 2.0.0 source snapshot.
+Loyel-Stone leads the design, development, and maintenance of NodeNook, an independent macOS project for people who manage Linux servers. AI tools assisted with implementation, troubleshooting, testing, and documentation. Loyel-Stone directs the project and reviews release decisions. This summary follows the order recorded in the project's engineering history. This repository contains the curated open-source edition, starting from the v2.0.0 source snapshot. The complete earlier Git development history and engineering verification records are maintained separately.
 
 | Stage | Engineering outcome |
 | --- | --- |
@@ -21,7 +21,7 @@ For 2.0.0, 110 local tests passed and three conditional tests were skipped. Nati
 
 ## 简体中文
 
-NodeNook 是面向 Linux 服务器管理者的独立 macOS 项目，由 Loyel-Stone 主导设计、开发和维护。开发过程中使用 AI 工具辅助实现、排查问题、测试和整理文档。Loyel-Stone 主导项目方向并审阅发行决策。以下阶段按真实工程记录整理，本仓库从独立审阅后的 2.0.0 源码快照开始。
+NodeNook 是面向 Linux 服务器管理者的独立 macOS 项目，由 Loyel-Stone 主导设计、开发和维护。开发过程中使用 AI 工具辅助实现、排查问题、测试和整理文档。Loyel-Stone 主导项目方向并审阅发行决策。以下阶段按真实工程记录整理，本仓库为经过整理的独立开源发行仓库，从 v2.0.0 源码快照开始。完整的早期 Git 开发历史及工程验证记录另行保存。
 
 | 阶段 | 工程成果 |
 | --- | --- |

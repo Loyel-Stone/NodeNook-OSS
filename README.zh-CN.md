@@ -9,7 +9,9 @@ NodeNook 把 SSH、SFTP、网络诊断和日常 Linux 维护放进同一款 Mac 
 >
 > 仅在你拥有管理权限或已获明确授权的服务器和网络中使用 NodeNook，并遵守适用法律法规与第三方服务条款。不得用于未经授权的访问、网络攻击、非法经营网络服务或其他违法活动。NodeNook 是免费开源的服务器管理工具，不提供服务器租赁、网络线路、代理服务或商业网络接入。请阅读[完整声明](DISCLAIMER.md)。
 
-NodeNook 是由 Loyel-Stone 主导设计、开发和维护的独立项目。[开发历程](DEVELOPMENT.md#简体中文)记录了工作台如何演进，以及这个版本如何验证。
+NodeNook 是由 [Loyel-Stone](https://github.com/Loyel-Stone) 主导设计、开发和维护的独立开源项目。
+
+本仓库为经过整理的独立开源发行仓库，从 v2.0.0 源码快照开始。完整的早期 Git 开发历史及工程验证记录另行保存。有关产品演进、技术决策和验证成果，请参阅[开发历程](DEVELOPMENT.md#简体中文)。
 
 ![NodeNook 简体中文深色服务器概况](docs/images/overview-dark.jpg)
 

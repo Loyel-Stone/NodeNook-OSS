@@ -9,7 +9,9 @@ NodeNook brings SSH, SFTP, network diagnostics, and routine Linux maintenance in
 >
 > Use NodeNook only on servers and networks you own or are expressly authorized to manage. Follow applicable law and third-party terms. Do not use it for unauthorized access, network attacks, unlawful network service operation, or other unlawful activity. NodeNook is a free, open-source server management tool and supplies no server rental, network lines, proxy service, or commercial network access. Read the [full notice](DISCLAIMER.md).
 
-Loyel-Stone leads the design, development, and maintenance of NodeNook as an independent project. The [development history](DEVELOPMENT.md#english) traces how the workspace evolved and how the release was tested.
+NodeNook is an independent open-source project designed, developed, and maintained under the direction of [Loyel-Stone](https://github.com/Loyel-Stone).
+
+This repository contains the curated open-source edition, starting from the v2.0.0 source snapshot. The complete earlier Git development history and engineering verification records are maintained separately. See the [development history](DEVELOPMENT.md#english) for the project's evolution, technical decisions, and verification results.
 
 ![NodeNook server overview in light appearance](docs/images/overview-light.jpg)
 
