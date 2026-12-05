@@ -30,7 +30,7 @@ NodeNook 把 SSH、SFTP、网络诊断和日常 Linux 维护放进同一款 Mac 
 <tr><td><img src="docs/images/terminal-light.jpg" alt="显示合成命令输出的交互式 SSH 终端"><br><strong>SSH 终端</strong></td><td><img src="docs/images/sftp-light.jpg" alt="显示合成目录的 SFTP 文件浏览器"><br><strong>SFTP</strong></td></tr>
 </table>
 
-这些原生应用截图使用隔离演示数据。终端输出和文件列表均为示例。网络与维护截图采用较早版本的导航布局。
+全部截图均为当前源码的原生界面，通过独立 debug 演示配置捕获。服务器数据、终端输出和文件列表均为合成示例，未连接真实服务器或钥匙串凭据。
 
 ## 从源码构建
 
@@ -42,6 +42,8 @@ open 'build/NodeNook Public.app'
 ```
 
 构建生成本地 ad-hoc 签名应用。最低部署目标是 macOS 14，已在 Apple 芯片与 macOS 27.2.1 上取得运行证据，Intel 和 macOS 14 的运行兼容性仍待验证。详见[构建要求、测试和签名限制](docs/BUILDING.md#中文快速索引)。
+
+本地 arm64 审阅 DMG 采用 ad-hoc 签名，未经 Apple 公证。带下载隔离属性的副本已在实测 Mac 上通过 macOS **隐私与安全 → 仍要打开**运行，系统安全保护保持开启。参阅[安装步骤与限制](docs/BUILDING.md#磁盘镜像安装与限制)。目前未公开发布二进制发行包。
 
 ## 快速开始
 

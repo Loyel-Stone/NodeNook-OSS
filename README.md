@@ -30,7 +30,7 @@ The interface supports English and Simplified Chinese, light and dark appearance
 <tr><td><img src="docs/images/terminal-light.jpg" alt="Interactive SSH terminal with synthetic command output"><br><strong>SSH terminal</strong></td><td><img src="docs/images/sftp-light.jpg" alt="SFTP browser with a synthetic directory listing"><br><strong>SFTP</strong></td></tr>
 </table>
 
-Native app captures use isolated demonstration data. The terminal output and file listing are examples. The Network and Maintenance captures come from an earlier navigation layout.
+All captures show the current native interface, built from the same source with an isolated debug demonstration profile. Server values, terminal output, and file listings are synthetic; no real server or Keychain credential is connected.
 
 ## Build from source
 
@@ -42,6 +42,8 @@ open 'build/NodeNook Public.app'
 ```
 
 This creates a locally ad-hoc signed app. The deployment target is macOS 14. Runtime checks were performed on Apple silicon with macOS 27.2.1. Intel and macOS 14 runtime compatibility remain unverified. See [build requirements, tests, and signing limits](docs/BUILDING.md).
+
+The local arm64 review DMG uses ad-hoc signing and has no Apple notarization. A quarantined copy was opened on the tested Mac through macOS **Privacy & Security → Open Anyway**, with system protections enabled. See the [installation steps and limitations](docs/BUILDING.md#local-disk-image-for-review). No public binary release is currently published.
 
 ## Quick start
 
