@@ -1,0 +1,32 @@
+name: macOS build and tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Show toolchain
+        run: |
+          xcrun swift --version
+          python3 --version
+      - name: Build and verify the local app
+        run: |
+          ./scripts/swift.sh build --only-use-versions-from-resolved-file
+          ./scripts/build-app.sh
+          codesign --verify --deep --strict 'build/NodeNook Public.app'
+          'build/NodeNook Public.app/Contents/MacOS/NodeNook' --smoke-public-helper
+      - name: Run offline tests
+        run: ./scripts/swift.sh test --no-parallel
+      - name: Check dependency lockfile
+        run: git diff --exit-code -- Package.resolved
