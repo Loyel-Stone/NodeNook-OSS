@@ -1,0 +1,131 @@
+name: Windows 11 ARM64 acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      rc_run_id:
+        description: "Windows build workflow run ID containing release artifacts"
+        required: true
+      skip_core_tests:
+        description: "Skip core/loopback unit tests (visual + installer regression only)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  arm64-acceptance:
+    runs-on: windows-11-arm
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Record Windows 11 ARM64 environment facts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path dist/arm64-evidence | Out-Null
+          $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+          $winVer = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion")
+          $wv2 = Get-ItemProperty "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue
+          if (-not $wv2) {
+            $wv2 = Get-ItemProperty "HKCU:\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" -ErrorAction SilentlyContinue
+          }
+          $info = [ordered]@{
+            osVersion = [System.Environment]::OSVersion.VersionString
+            displayVersion = $winVer.DisplayVersion
+            currentBuild = "$($winVer.CurrentBuild).$($winVer.UBR)"
+            osArchitecture = "$arch"
+            webView2RuntimeVersion = if ($wv2) { "$($wv2.pv)" } else { "NOT_FOUND" }
+          }
+          $info | ConvertTo-Json -Depth 4 | Tee-Object dist/arm64-evidence/environment.json
+          if ("$arch" -ne "Arm64") { throw "Expected Arm64 runner, got $arch" }
+
+      - name: Setup .NET 10
+        if: ${{ !inputs.skip_core_tests }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Python 3 and Paramiko
+        if: ${{ !inputs.skip_core_tests }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install paramiko
+        if: ${{ !inputs.skip_core_tests }}
+        run: python -m pip install --quiet paramiko
+
+      - name: Restore, Build & Run ARM64 unit + Windows loopback SSH/Agent/PTY/SFTP tests
+        if: ${{ !inputs.skip_core_tests }}
+        shell: pwsh
+        run: |
+          dotnet restore NodeNook.sln
+          dotnet build NodeNook.sln -c Release --no-restore
+          dotnet test tests/NodeNook.Tests/NodeNook.Tests.csproj -c Release --no-build --logger "console;verbosity=normal" | Tee-Object dist/arm64-evidence/dotnet-test-arm64.log
+          if ($LASTEXITCODE -ne 0) { throw "dotnet test failed" }
+          python scripts/run-windows-loopback-tests.py | Tee-Object dist/arm64-evidence/windows-loopback-e2e.log
+          if ($LASTEXITCODE -ne 0) { throw "Windows loopback SSH/Agent/PTY/SFTP E2E failed" }
+
+      - name: Download verified Windows release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: nodenook-windows-release-candidates
+          path: windows/dist/rc-download
+          run-id: ${{ inputs.rc_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify SHA-256, ARM64 Inno Setup install/render/WebView2 probe/uninstall & x64 Prism emulation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Push-Location dist/rc-download
+          foreach ($line in Get-Content SHA256SUMS.txt) {
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            $parts = $line.Trim() -split "\s+", 2
+            $actual = (Get-FileHash -Path $parts[1].Trim() -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -ne $parts[0].ToLowerInvariant()) { throw "SHA-256 mismatch for $($parts[1])" }
+          }
+          Pop-Location
+
+          $shotDir = (Resolve-Path "dist/arm64-evidence").Path
+          $armInstaller = (Resolve-Path "dist/rc-download/NodeNook-Setup-2.0.0-arm64.exe").Path
+          $installDir = Join-Path $env:TEMP "nodenook-arm64-install"
+          if (Test-Path $installDir) { Remove-Item $installDir -Recurse -Force }
+          $inst = Start-Process -FilePath $armInstaller -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir" -Wait -PassThru
+          if ($inst.ExitCode -ne 0) { throw "ARM64 installer failed: $($inst.ExitCode)" }
+          $armExe = Join-Path $installDir "NodeNook.exe"
+
+          $probeOut = Join-Path $shotDir "webview-probe"
+          New-Item -ItemType Directory -Force -Path $probeOut | Out-Null
+          $probeProc = Start-Process -FilePath $armExe -ArgumentList "--demo", "--demo-probe=$probeOut" -PassThru
+          if (-not $probeProc.WaitForExit(50000)) { $probeProc.Kill(); throw "Demo probe timed out" }
+          if ($probeProc.ExitCode -ne 0) { throw "Demo probe failed: $($probeProc.ExitCode)" }
+
+          $unins = Join-Path $installDir "unins000.exe"
+          $u = Start-Process -FilePath $unins -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          if ($u.ExitCode -ne 0 -or (Test-Path $armExe)) { throw "ARM64 uninstall failed" }
+
+          $x64Zip = (Resolve-Path "dist/rc-download/NodeNook-2.0.0-win-x64-portable.zip").Path
+          $x64Dir = Join-Path $env:TEMP "nodenook-x64-prism"
+          if (Test-Path $x64Dir) { Remove-Item $x64Dir -Recurse -Force }
+          Expand-Archive -Path $x64Zip -DestinationPath $x64Dir -Force
+          $prismPng = Join-Path $shotDir "prism-x64-overview-light-en.png"
+          $px = Start-Process -FilePath (Join-Path $x64Dir "NodeNook.exe") -ArgumentList "--demo", "--demo-lang=en", "--demo-theme=light", "--demo-page=overview", "--demo-screenshot=$prismPng" -PassThru
+          if (-not $px.WaitForExit(30000) -or $px.ExitCode -ne 0 -or -not (Test-Path $prismPng)) { throw "Prism x64 launch failed" }
+
+      - name: Upload Windows 11 ARM64 acceptance evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nodenook-win11-arm64-acceptance-evidence
+          path: windows/dist/arm64-evidence/

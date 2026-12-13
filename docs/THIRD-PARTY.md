@@ -9,6 +9,15 @@ Reviewed on 2026-12-05 for the NodeNook 2.0.0 source candidate. This inventory d
 - The source snapshot contains project code and synthetic tests. The project’s [MIT license](../LICENSE) covers only material the rights holders authorize. It conveys no rights to provider data, Apple components, Cloudflare clients, or third-party marks.
 - The NodeNook N mark, PNG, ICNS and SVG variants share original geometric artwork. The image generator is [included](../scripts/generate-brand.swift). The light and dark README wordmarks share the same original geometry. SVG text uses system fonts. No font files, stock artwork, or vendor logos are bundled. README images are native captures using synthetic Atlas/Cedar server records and documentation addresses.
 
+### Windows edition components (`windows/`)
+
+- **.NET 10 Runtime & WPF** — MIT License (Microsoft). Self-contained Windows packages redistribute the .NET 10 runtime and Windows Desktop (WPF) libraries.
+- **Tmds.Ssh 0.90.1** — MIT License (Tom Deseyn), used for SSH, SFTP, SSH Agent (including Windows OpenSSH Named Pipe `\\.\pipe\openssh-ssh-agent`), and interactive PTY transport. Pulls `BouncyCastle.Cryptography` (BouncyCastle / MIT-style license) as a transitive cryptographic dependency.
+- **Microsoft.Web.WebView2** — Microsoft WebView2 SDK License (free redistribution), used to host the offline terminal pane.
+- **@xterm/xterm & @xterm/addon-fit** — MIT License, bundled offline under `windows/src/NodeNook.App/Assets/Terminal/` alongside their upstream [MIT license](../windows/src/NodeNook.App/Assets/Terminal/LICENSE). Loaded via a local virtual host with strict CSP (`connect-src 'none'`) and zero external requests.
+- **Inno Setup 6** — Inno Setup License (Modified BSD), used only at build time to compile `windows/installer/NodeNook.iss`.
+- **Windows artwork & icons** — `NodeNook.ico`, `app-icon.png`, and the linear sidebar/file XAML vector geometries are original project artwork under the [MIT License](../LICENSE). See [`windows/docs/THIRD-PARTY.md`](../windows/docs/THIRD-PARTY.md).
+
 The interactive terminal and SFTP tools connect directly to the selected SSH endpoint using system OpenSSH, with the existing host-key pin. SFTP transfers only files the user chooses. Saved commands and panel links are local to the selected node. Opening a saved link hands its address to the default browser. The user administers software and service accounts through the destination.
 
 ## On-demand data and client status

@@ -22,3 +22,8 @@ known_hosts
 id_ed25519*
 id_rsa*
 id_ecdsa*
+windows/**/bin/
+windows/**/obj/
+windows/dist/
+*.user
+*.suo

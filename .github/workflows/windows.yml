@@ -1,0 +1,146 @@
+name: Windows build and tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore NodeNook.sln
+
+      - name: Build solution (Release)
+        run: dotnet build NodeNook.sln -c Release --no-restore
+
+      - name: Run unit tests (including Windows Credential Manager)
+        run: dotnet test tests/NodeNook.Tests/NodeNook.Tests.csproj -c Release --no-build --logger "console;verbosity=normal"
+
+      - name: Publish win-x64 (self-contained)
+        run: dotnet publish src/NodeNook.App/NodeNook.App.csproj -c Release -r win-x64 --self-contained true -o dist/win-x64
+
+      - name: Publish win-arm64 (self-contained)
+        run: dotnet publish src/NodeNook.App/NodeNook.App.csproj -c Release -r win-arm64 --self-contained true -o dist/win-arm64
+
+      - name: Package portable archives (x64 & ARM64)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/release | Out-Null
+          Compress-Archive -Path dist/win-x64/* -DestinationPath dist/release/NodeNook-2.0.0-win-x64-portable.zip -Force
+          Compress-Archive -Path dist/win-arm64/* -DestinationPath dist/release/NodeNook-2.0.0-win-arm64-portable.zip -Force
+
+      - name: Build Inno Setup installers (x64 & ARM64)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 ISCC.exe not found at $iscc" }
+          & $iscc /DAppArch=x64 /DSourceDir="..\dist\win-x64" installer\NodeNook.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC x64 failed with exit code $LASTEXITCODE" }
+          & $iscc /DAppArch=arm64 /DSourceDir="..\dist\win-arm64" installer\NodeNook.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC arm64 failed with exit code $LASTEXITCODE" }
+          Copy-Item dist/installer/NodeNook-Setup-2.0.0-x64.exe dist/release/ -Force
+          Copy-Item dist/installer/NodeNook-Setup-2.0.0-arm64.exe dist/release/ -Force
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          $files = @(
+            "NodeNook-Setup-2.0.0-x64.exe",
+            "NodeNook-Setup-2.0.0-arm64.exe",
+            "NodeNook-2.0.0-win-x64-portable.zip",
+            "NodeNook-2.0.0-win-arm64-portable.zip"
+          )
+          $lines = @()
+          foreach ($f in $files) {
+            $full = Join-Path "dist/release" $f
+            $hash = (Get-FileHash -Path $full -Algorithm SHA256).Hash.ToLowerInvariant()
+            $sizeMb = [Math]::Round((Get-Item $full).Length / 1MB, 2)
+            [System.IO.File]::WriteAllText("$full.sha256", "$hash  $f`n", [System.Text.Encoding]::ASCII)
+            $lines += "$hash  $f"
+            Write-Host "$f ($sizeMb MB): $hash"
+          }
+          [System.IO.File]::WriteAllText("dist/release/SHA256SUMS.txt", (($lines -join "`n") + "`n"), [System.Text.Encoding]::ASCII)
+
+      - name: Smoke test x64 Inno Setup install, WPF --demo render, and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installer = Resolve-Path "dist/release/NodeNook-Setup-2.0.0-x64.exe"
+          $installDir = Join-Path $env:TEMP "nodenook-ci-install"
+          $shotDir = "dist/ci-screenshots"
+          if (Test-Path $installDir) { Remove-Item $installDir -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $shotDir | Out-Null
+
+          $instProc = Start-Process -FilePath $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir" -Wait -PassThru
+          if ($instProc.ExitCode -ne 0) { throw "Silent install failed with exit code $($instProc.ExitCode)" }
+          $exe = Join-Path $installDir "NodeNook.exe"
+          if (-not (Test-Path $exe)) { throw "Installed NodeNook.exe not found at $exe" }
+
+          $cases = @(
+            @{ Name = "overview-light-en";   Args = @("--demo", "--demo-lang=en", "--demo-theme=light", "--demo-page=overview") },
+            @{ Name = "overview-dark-zh";    Args = @("--demo", "--demo-lang=zh-Hans", "--demo-theme=dark", "--demo-page=overview") },
+            @{ Name = "overview-compact-en"; Args = @("--demo", "--demo-lang=en", "--demo-theme=light", "--demo-page=overview", "--demo-compact") },
+            @{ Name = "network-dark-zh";     Args = @("--demo", "--demo-lang=zh-Hans", "--demo-theme=dark", "--demo-page=network") },
+            @{ Name = "initialize-light-zh"; Args = @("--demo", "--demo-lang=zh-Hans", "--demo-theme=light", "--demo-page=initialize") },
+            @{ Name = "maintenance-light-zh";Args = @("--demo", "--demo-lang=zh-Hans", "--demo-theme=light", "--demo-page=maintenance") },
+            @{ Name = "applications-dark-zh";Args = @("--demo", "--demo-lang=zh-Hans", "--demo-theme=dark", "--demo-page=applications") },
+            @{ Name = "tools-light-zh";      Args = @("--demo", "--demo-lang=zh-Hans", "--demo-theme=light", "--demo-page=tools") },
+            @{ Name = "settings-light-en";   Args = @("--demo", "--demo-lang=en", "--demo-theme=light", "--demo-page=settings") }
+          )
+
+          foreach ($c in $cases) {
+            $outPng = Join-Path (Resolve-Path $shotDir) "$($c.Name).png"
+            $p = Start-Process -FilePath $exe -ArgumentList ($c.Args + @("--demo-screenshot=$outPng")) -PassThru
+            if (-not $p.WaitForExit(20000)) { $p.Kill(); throw "Timed out waiting for $($c.Name)" }
+            if (Test-Path "$outPng.error.txt") { throw "Runtime error on $($c.Name): $(Get-Content "$outPng.error.txt" -Raw)" }
+            if ($p.ExitCode -ne 0 -or -not (Test-Path $outPng) -or (Get-Item $outPng).Length -lt 1024) {
+              throw "Capture failed for $($c.Name): exit=$($p.ExitCode)"
+            }
+            Write-Host "PASS $($c.Name).png ($((Get-Item $outPng).Length) bytes)"
+          }
+
+          $unins = Join-Path $installDir "unins000.exe"
+          $unProc = Start-Process -FilePath $unins -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          if ($unProc.ExitCode -ne 0) { throw "Silent uninstall failed with exit code $($unProc.ExitCode)" }
+          Start-Sleep -Seconds 2
+          if (Test-Path $exe) { throw "NodeNook.exe still exists after uninstall!" }
+          Write-Host "x64 Install -> Launch/Render (9 views) -> Uninstall: PASS"
+
+      - name: Upload release candidate packages and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: nodenook-windows-release-candidates
+          path: windows/dist/release/
+
+      - name: Upload CI Windows WPF screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nodenook-ci-windows-screenshots
+          path: windows/dist/ci-screenshots/

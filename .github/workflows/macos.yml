@@ -2,6 +2,10 @@ name: macOS build and tests
 
 on:
   pull_request:
+    paths-ignore:
+      - 'windows/**'
+      - 'docs/images/windows/**'
+      - '.github/workflows/windows*.yml'
   workflow_dispatch:
 
 permissions:
