@@ -1,6 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="Assets/Brand/wordmark-dark.svg"><img src="Assets/Brand/wordmark.svg" width="310" alt="NodeNook"></picture></p>
 <p align="center"><strong>面向 Linux 服务器的原生 macOS 与 Windows 工作台</strong></p>
 <p align="center"><a href="README.md">English</a> · <a href="#下载与发行版">下载与发行版</a> · <a href="#从源码构建">从源码构建</a> · <a href="docs/USAGE.md#中文快速索引">使用指南</a></p>
+<p align="center"><strong>下载：</strong><a href="https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/v2.0.0">macOS 版（v2.0.0 · Apple 芯片 DMG）</a> · <a href="https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/windows-v2.0.0">Windows 版（windows-v2.0.0 · x64 / ARM64）</a></p>
 
 NodeNook 把 SSH、SFTP、网络诊断和日常 Linux 维护放进同一款原生桌面应用，同时提供 **macOS 版**（SwiftUI / AppKit）与 **Windows 版**（C# / WPF / .NET 10）。适合个人开发者、Linux 初学者和管理少量服务器的用户。添加服务器、核对 SSH 指纹，先看清当前状态，再决定需要做哪些调整。
 
@@ -52,11 +53,13 @@ NodeNook 是由 [Loyel-Stone](https://github.com/Loyel-Stone) 主导设计、开
 
 | 平台 | 发行标签 | 分发内容 | 系统要求 |
 | --- | --- | --- | --- |
+| **macOS（Apple 芯片）** | [`v2.0.0`](https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/v2.0.0) | `NodeNook-2.0.0-arm64.dmg` 与 `.sha256`（ad-hoc 签名，未经 Apple 公证），或使用 Swift 6 从源码构建 | macOS 14+ 部署目标（已在 Apple 芯片验证；Intel 与 macOS 14 运行兼容性未验证） |
 | **Windows（x64 / ARM64）** | [`windows-v2.0.0`](https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/windows-v2.0.0) | Inno Setup 安装包（`-x64.exe` / `-arm64.exe`）、自包含便携版 ZIP、`SHA256SUMS.txt` | Windows 11（x64 或 ARM64）；Microsoft Edge WebView2 Runtime（Windows 11 已预装，仅**工具 → 终端**需要） |
-| **macOS** | [`v2.0.0`](https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/v2.0.0) | 源码发行（使用 Swift 6 本地构建，当前未公开发布公证二进制包） | macOS 14+ 部署目标（已在 Apple 芯片验证） |
 
 > [!NOTE]
-> **Windows 未签名与验证边界说明**：`windows-v2.0.0` 安装包与便携版**未购买商业代码签名证书**，首次运行可能触发 Windows Defender SmartScreen“未知发布者”提示；运行前请核对 `SHA256SUMS.txt`，或直接在 `windows/` 目录从源码构建。云端自动化验收已覆盖 Windows Server 2025 x64 与 Windows 11 25H2 ARM64（含 ARM64 Prism x64 仿真、原生 Windows 凭据管理器、Windows OpenSSH Agent 命名管道、SFTP 与 Edge WebView2 离线 `xterm.js`）；人工物理机交互体验、物理显示器高 DPI 观感与实体键盘输入法体验暂未在物理 PC 上手操验证。
+> **签名与验证边界说明**：
+> - **macOS（`v2.0.0`）**：`NodeNook-2.0.0-arm64.dmg` 采用 ad-hoc 签名，没有 Developer ID 签名或 Apple 公证。下载后请核对 `NodeNook-2.0.0-arm64.dmg.sha256`，并按[磁盘镜像安装与限制](docs/BUILDING.md#磁盘镜像安装与限制)通过系统**隐私与安全 → 仍要打开**单应用放行，切勿关闭 Gatekeeper 或 SIP。
+> - **Windows（`windows-v2.0.0`）**：安装包与便携版**未购买商业代码签名证书**，首次运行可能触发 Windows Defender SmartScreen“未知发布者”提示；运行前请核对 `SHA256SUMS.txt`，或直接在 `windows/` 目录从源码构建。云端自动化验收已覆盖 Windows Server 2025 x64 与 Windows 11 25H2 ARM64（含 ARM64 Prism x64 仿真、原生 Windows 凭据管理器、Windows OpenSSH Agent 命名管道、SFTP 与 Edge WebView2 离线 `xterm.js`）；人工物理机交互体验、物理显示器高 DPI 观感与实体键盘输入法体验暂未在物理 PC 上手操验证。
 
 ## 从源码构建
 

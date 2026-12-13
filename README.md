@@ -1,6 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="Assets/Brand/wordmark-dark.svg"><img src="Assets/Brand/wordmark.svg" width="310" alt="NodeNook"></picture></p>
 <p align="center"><strong>A native macOS &amp; Windows workspace for Linux servers</strong></p>
 <p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="#downloads--releases">Downloads</a> · <a href="#build-from-source">Build from source</a> · <a href="docs/USAGE.md">User guide</a></p>
+<p align="center"><strong>Download:</strong> <a href="https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/v2.0.0">macOS (v2.0.0 · Apple silicon DMG)</a> · <a href="https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/windows-v2.0.0">Windows (windows-v2.0.0 · x64 / ARM64)</a></p>
 
 NodeNook brings SSH, SFTP, network diagnostics, and routine Linux maintenance into one native desktop app for **macOS** (SwiftUI / AppKit) and **Windows** (C# / WPF / .NET 10). It is built for personal developers, people learning Linux, and anyone who manages a few servers. Add a server, verify its SSH fingerprint, and see what is running before deciding what to change.
 
@@ -52,11 +53,13 @@ All macOS and Windows captures show the current native interfaces built from the
 
 | Platform | Release Tag | Distribution | System Requirements |
 | --- | --- | --- | --- |
+| **macOS (Apple silicon)** | [`v2.0.0`](https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/v2.0.0) | `NodeNook-2.0.0-arm64.dmg` + `.sha256` (ad-hoc signed, not Apple-notarized), or build from source with Swift 6 | macOS 14+ deployment target (runtime verified on Apple silicon; Intel & macOS 14 runtime unverified) |
 | **Windows (x64 / ARM64)** | [`windows-v2.0.0`](https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/windows-v2.0.0) | Inno Setup installers (`-x64.exe`, `-arm64.exe`), self-contained portable ZIPs, `SHA256SUMS.txt` | Windows 11 (x64 or ARM64); Microsoft Edge WebView2 Runtime (pre-installed on Windows 11; required only for **Tools → Terminal**) |
-| **macOS** | [`v2.0.0`](https://github.com/Loyel-Stone/NodeNook-OSS/releases/tag/v2.0.0) | Source release (build locally with Swift 6; no public notarized binary release) | macOS 14+ deployment target (runtime verified on Apple silicon) |
 
 > [!NOTE]
-> **Windows unsigned packages & SmartScreen**: The `windows-v2.0.0` installers and portable archives are **not Authenticode-signed** with a commercial code-signing certificate. Windows Defender SmartScreen may show an "Unknown publisher" warning on first launch. Verify `SHA256SUMS.txt` before running, or build locally from `windows/`. Automated CI verification covers Windows Server 2025 x64 and Windows 11 25H2 ARM64 (including ARM64 Prism x64 emulation, native Windows Credential Manager, Windows OpenSSH Agent named pipe, SFTP, and Edge WebView2 offline `xterm.js`); physical-PC manual desktop interaction, physical high-DPI feel, and physical keyboard/IME checks remain unverified.
+> **Signing & verification boundaries**:
+> - **macOS (`v2.0.0`)**: `NodeNook-2.0.0-arm64.dmg` uses ad-hoc signing without a Developer ID signature or Apple notarization. Verify `NodeNook-2.0.0-arm64.dmg.sha256` and follow the single-app **Privacy & Security → Open Anyway** steps in [macOS installation & signing limits](docs/BUILDING.md#disk-image-installation-and-limits) without disabling Gatekeeper or SIP.
+> - **Windows (`windows-v2.0.0`)**: Installers and portable archives are **not Authenticode-signed** with a commercial code-signing certificate; Windows Defender SmartScreen may show an "Unknown publisher" prompt on first launch. Verify `SHA256SUMS.txt` before running, or build locally from `windows/`. Automated CI verification covers Windows Server 2025 x64 and Windows 11 25H2 ARM64 (including ARM64 Prism x64 emulation, native Windows Credential Manager, Windows OpenSSH Agent named pipe, SFTP, and Edge WebView2 offline `xterm.js`); physical-PC manual desktop interaction, physical high-DPI feel, and physical keyboard/IME checks remain unverified.
 
 ## Build from source
 
